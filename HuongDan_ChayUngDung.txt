@@ -1,0 +1,114 @@
+﻿HƯỚNG DẪN CHẠY TOÀN BỘ ỨNG DỤNG EDUANALYTICS
+Đề tài: Phân tích kết quả học tập và cảnh báo sinh viên với MongoDB, Spark MLlib
+Môi trường đã kiểm chứng: Windows 11, Python 3.12, Java, PySpark, MongoDB Community + Compass
+=====================================================================
+
+1. TỔNG QUAN QUY TRÌNH
+---------------------------------------------------------------------
+18_education.xlsx
+   -> [01] Làm sạch dữ liệu (pandas)        -> education_clean.csv
+   -> [03] Spark MLlib: thống kê, mô hình,
+           phân cụm, cảnh báo                -> results.json, students_alert.csv
+   -> [02] Nạp vào MongoDB                   -> database eduanalytics
+   -> [04] Web Flask đọc MongoDB             -> http://localhost:5000
+
+2. CÁC THÀNH PHẦN CẦN CÀI (làm một lần)
+---------------------------------------------------------------------
+a) Python 3.12 (python.org/downloads, mục "Looking for a specific release").
+   Khi cài tick "Add python.exe to PATH".
+   Kiểm tra:   py -3.12 --version
+   Lưu ý: nên dùng 3.12; bản quá mới (3.15) thư viện chưa hỗ trợ ổn định.
+b) Java 17 hoặc 21 (adoptium.net, Temurin JDK). Kiểm tra: java -version
+c) MongoDB Community Server + MongoDB Compass (mongodb.com/try/download/community).
+   Giữ ô "Install MongoDB as a Service".
+d) Thư viện Python:
+   py -3.12 -m pip install pandas openpyxl pyspark pymongo flask
+Ghi chú: không cần cài Hadoop, Spark chạy ở chế độ local.
+
+3. CẤU TRÚC THƯ MỤC
+---------------------------------------------------------------------
+D:\Big_DATA\KTM_PROJECT\
+   ma_nguon\                  (giải nén từ ma_nguon.zip)
+      01_clean_data.py
+      02_load_mongodb.py
+      03_eduanalytics_spark.py
+      04_make_charts.py
+      18_education.xlsx       <- tự chép file dữ liệu vào đây
+   eduanalytics_web\web\      (giải nén từ eduanalytics_web.zip)
+      app.py
+      static\index.html
+
+Cách mở PowerShell đúng thư mục: mở thư mục trong File Explorer,
+bấm vào thanh địa chỉ, gõ powershell rồi nhấn Enter.
+Không chạy lệnh trong C:\WINDOWS\system32 (sẽ báo "No such file").
+
+4. CÁC BƯỚC CHẠY
+---------------------------------------------------------------------
+BƯỚC 1 - Làm sạch dữ liệu (thư mục ma_nguon)
+   py -3.12 01_clean_data.py
+   Kết quả đúng: in (600, 12) và tạo education_clean.csv.
+
+BƯỚC 2 - Chạy Spark MLlib (thư mục ma_nguon)
+   $env:SPARK_LOCAL_HOSTNAME = "localhost"
+   py -3.12 03_eduanalytics_spark.py
+   Chạy 1-3 phút. Kết quả đúng: in các dòng "multi LogisticRegression ...",
+   "binary RandomForest ..." và tạo results.json, students_alert.csv.
+   Số liệu tham chiếu trong báo cáo: Logistic Regression và Random Forest
+   accuracy 0.674; Decision Tree 0.642; AUC khoảng 0.47-0.55.
+   Các cảnh báo netlib-blas, PyArrow, pandas >= 3.0.0 có thể bỏ qua.
+
+BƯỚC 3 - Nạp MongoDB (thư mục ma_nguon, MongoDB đang chạy)
+   py -3.12 02_load_mongodb.py
+   Kết quả đúng:
+      ket_qua_hoc_tap: 600
+      sinh_vien_canh_bao: 223
+   Kiểm tra bằng Compass: kết nối mongodb://localhost:27017,
+   database eduanalytics, hai collection trên, mỗi collection có 3 chỉ mục.
+
+BƯỚC 4 - Chạy web (thư mục eduanalytics_web\web)
+   py -3.12 app.py
+   Giữ nguyên cửa sổ PowerShell, mở trình duyệt vào http://localhost:5000
+   Dừng máy chủ: Ctrl + C.
+
+BƯỚC 5 (tuỳ chọn) - Vẽ lại biểu đồ cho báo cáo (thư mục ma_nguon)
+   py -3.12 -m pip install matplotlib
+   mkdir fig
+   py -3.12 04_make_charts.py
+   Biểu đồ được lưu trong thư mục fig.
+
+5. CÁCH CHỨNG MINH WEB ĐỌC TỪ MONGODB (dùng khi demo)
+---------------------------------------------------------------------
+- Mở Compass, sửa trường n_fail của một sinh viên trong sinh_vien_canh_bao.
+- Tải lại trang web: số liệu của sinh viên đó đổi theo.
+- Bảng "Kết quả theo học phần" cuối trang được tính bằng Aggregation
+  Framework trên collection ket_qua_hoc_tap.
+
+6. XỬ LÝ LỖI THƯỜNG GẶP
+---------------------------------------------------------------------
+- "No such file or directory": đang đứng sai thư mục, dùng cd tới thư mục dự án.
+- "No suitable Python runtime found" với py -3.12: chưa cài Python 3.12.
+- "DLL load failed ... Application Control policy has blocked this file":
+  Windows (Smart App Control) chặn thư viện pandas. Tắt tại: Cài đặt >
+  Quyền riêng tư & bảo mật > Bảo mật Windows > Kiểm soát ứng dụng và trình
+  duyệt > Cài đặt Smart App Control > Tắt, rồi khởi động lại máy.
+  Lưu ý: không bật lại được nếu không cài lại Windows.
+- Spark báo "Invalid Spark URL ... _TÊNMÁY_": tên máy có dấu gạch dưới.
+  Chạy lại với: $env:SPARK_LOCAL_HOSTNAME = "localhost"
+  (biến này chỉ có tác dụng trong cửa sổ PowerShell hiện tại).
+- ServerSelectionTimeoutError hoặc web báo "Không đọc được MongoDB":
+  mở Services của Windows, tìm MongoDB Server, bấm Start.
+- "Address already in use" khi chạy web: cổng 5000 đang bận, đóng cửa sổ
+  PowerShell cũ đang chạy app.py rồi chạy lại.
+
+7. GHI CHÚ TRUNG THỰC CHO BÁO CÁO
+---------------------------------------------------------------------
+- Điểm trong 18_education.xlsx bị Excel đổi thành ngày tháng; script 01
+  khôi phục theo quy tắc điểm = ngày + tháng/10 (giả định cần xác nhận).
+- Điểm tổng kết gpa10 = 0.1 x bài tập + 0.3 x giữa kỳ + 0.6 x cuối kỳ
+  (trọng số là giả định của nhóm).
+- Cột result không tương quan với điểm và chuyên cần; các mô hình
+  Logistic Regression, Decision Tree, Random Forest không vượt baseline
+  (AUC khoảng 0.5). Vì vậy cảnh báo dùng quy tắc ngưỡng, không dùng mô hình.
+- Mức cảnh báo Cao: gpa < 4.5, hoặc n_fail >= 3, hoặc (chuyên cần < 60 và
+  n_fail >= 1). Trung bình: gpa < 5.5, hoặc chuyên cần < 70, hoặc n_fail >= 2.
+  Còn lại: Thấp. Kết quả: Cao 58, Trung bình 106, Thấp 59 (223 sinh viên).

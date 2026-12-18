@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>EduAnalytics – Cảnh báo sinh viên</title>
+<meta name="claude:search" content="Bảng điều khiển cảnh báo sinh viên của EduAnalytics cho cố vấn học tập. Xem 223 sinh viên theo ba mức nguy cơ (Cao, Trung bình, Thấp) qua biểu đồ cột theo khoảng điểm và chuyên cần, tìm theo mã sinh viên, chỉnh ngưỡng. Giao diện sáng/tối.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#eef1f5;--card:#fff;--ink:#14213d;--mute:#5b6678;--line:#d8dee8;--cao:#c0392b;--tb:#d99a06;--thap:#2f7d5b;--bar:#14213d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151f;--card:#18202d;--ink:#e8edf5;--mute:#9aa6b8;--line:#2b3547;--cao:#ff6b5b;--tb:#f0b429;--thap:#4cc38a;--bar:#8fb4ff}}
+:root[data-theme="dark"]{--bg:#10151f;--card:#18202d;--ink:#e8edf5;--mute:#9aa6b8;--line:#2b3547;--cao:#ff6b5b;--tb:#f0b429;--thap:#4cc38a;--bar:#8fb4ff}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Be Vietnam Pro",system-ui,Arial,sans-serif}
+main{max-width:980px;margin:0 auto;padding:28px 18px 48px}
+h1{font-size:26px;line-height:1.25;margin:0 0 4px}.sub{color:var(--mute);margin:0 0 22px;max-width:62ch}
+.split{display:flex;height:40px;border-radius:8px;overflow:hidden;margin-bottom:8px}
+.split div{display:flex;align-items:center;padding:0 12px;color:#fff;font-weight:700;white-space:nowrap;transition:flex-grow .35s}
+.cao{background:var(--cao)}.tb{background:var(--tb);color:#1b1500!important}.thap{background:var(--thap)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--mute);margin-bottom:22px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px}
+.ctl{display:flex;flex-wrap:wrap;gap:14px;align-items:end}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 9px;min-width:0}
+input[type=number]{width:84px}input[type=search]{width:170px}
+:focus-visible{outline:2px solid var(--bar);outline-offset:2px}
+.row{display:grid;grid-template-columns:84px 96px 1fr 1fr 70px;gap:12px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.row.h{cursor:default;color:var(--mute);font-size:13px;border-bottom:2px solid var(--line)}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-weight:600;font-size:13px;color:#fff}
+.badge.tb{color:#1b1500}
+.meter{position:relative;height:8px;background:var(--line);border-radius:4px}.meter i{position:absolute;left:0;top:0;bottom:0;background:var(--bar);border-radius:4px}
+.val{font-variant-numeric:tabular-nums;font-size:13px;color:var(--mute)}
+.why{grid-column:1/-1;background:var(--bg);border-radius:8px;padding:10px 14px;font-size:14px}
+.why ul{margin:4px 0 0;padding-left:18px}
+.tabs{display:flex;gap:8px;margin:2px 0 12px}.tabs button{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:6px 14px;cursor:pointer}.tabs button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.br{display:grid;grid-template-columns:118px 1fr 38px;gap:10px;align-items:center;padding:6px 4px;border-radius:8px;cursor:pointer}.br:hover,.br.on{background:var(--bg)}.br.on{outline:2px solid var(--bar)}
+.bl{font-size:14px}.bt{display:flex;height:24px;border-radius:5px;overflow:hidden}.bt i{display:block;height:100%}.bn{text-align:right;font-variant-numeric:tabular-nums}
+.hint{color:var(--mute);font-size:13px;margin-top:8px;min-height:1.4em}
+.plot{display:none}
+.plotold{width:100%;height:auto;display:block}.plot text{fill:var(--mute);font-size:11px;font-family:inherit}.plot .ax{stroke:var(--line)}.plot .tl{stroke:var(--mute);stroke-dasharray:4 4;opacity:.7}.plot circle{stroke:var(--card);stroke-width:1.2;cursor:pointer}.plot circle:hover{stroke:var(--ink);stroke-width:2}.ph{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:0 0 6px}.ph b{font-size:16px}.ph span{color:var(--mute);font-size:13px}h1{letter-spacing:-.01em}.empty{padding:26px;text-align:center;color:var(--mute)}
+.note{color:var(--mute);font-size:13px;max-width:78ch}
+@media(max-width:640px){.row{grid-template-columns:70px 86px 1fr 56px}.row .c4{display:none}input[type=search]{width:130px}}
+@media(prefers-reduced-motion:reduce){.split div{transition:none}}
+</style></head><body><main>
+<h1>Sinh viên cần cố vấn học tập liên hệ</h1>
+<p class="sub">Danh sách cảnh báo từ 600 bản ghi kết quả học tập của 223 sinh viên, 6 học phần, 3 học kỳ. Chọn một dòng để xem lý do cảnh báo.</p>
+<div class="split" id="split" role="img" aria-label="Tỷ lệ sinh viên theo mức cảnh báo"></div>
+<div class="legend" id="legend"></div>
+<div class="panel"><div class="ph"><b>Sinh viên phân bố thế nào?</b><span>Thanh dài hơn nghĩa là nhiều sinh viên hơn. Bấm vào một thanh để lọc danh sách bên dưới.</span></div>
+<div class="tabs" role="tablist"><button data-m="gpa" class="on">Theo điểm tổng kết</button><button data-m="att">Theo chuyên cần</button></div>
+<div id="bars"></div><div class="hint" id="hint"></div></div>
+<div class="panel"><div class="ctl">
+<label>Tìm mã sinh viên<input type="search" id="q" placeholder="ví dụ SV0123"></label>
+<label>Mức cảnh báo<select id="lv"><option value="">Tất cả</option><option value="CAO">Cao</option><option value="TB">Trung bình</option><option value="THAP">Thấp</option></select></label>
+<label>Sắp xếp<select id="so"><option value="gpa">Điểm thấp trước</option><option value="att">Chuyên cần thấp trước</option><option value="fail">Nhiều lần không đạt trước</option><option value="id">Mã sinh viên</option></select></label>
+<label>Mức Cao: điểm dưới<input type="number" id="t1" value="4.5" step="0.1" min="0" max="10"></label>
+<label>Mức Trung bình: điểm dưới<input type="number" id="t2" value="5.5" step="0.1" min="0" max="10"></label>
+<label>Chuyên cần dưới (%)<input type="number" id="t3" value="70" step="1" min="0" max="100"></label>
+</div></div>
+<div class="panel" id="list"></div>
+<p class="note">Mức Cao còn áp dụng khi có từ 3 lần không đạt, hoặc chuyên cần dưới 60% kèm ít nhất 1 lần không đạt. Mức Trung bình còn áp dụng khi có từ 2 lần không đạt. Cảnh báo dựa trên quy tắc ngưỡng vì mô hình Spark MLlib chưa dự báo tốt hơn đoán ngẫu nhiên trên dữ liệu này (AUC khoảng 0.5). Điểm tổng kết giả định 10% bài tập, 30% giữa kỳ, 60% cuối kỳ.</p>
+</main>
+<script>
+var D=[["SV0007",2,6.91,82.3,23.0,53.0,0,0],["SV0061",3,6.64,65.4,19.0,39.3,1,0],["SV0083",4,5.92,67.2,22.5,40.5,0,0],["SV0068",1,4.15,89.2,1.0,37.0,0,0],["SV0014",4,5.6,69.4,18.2,38.0,2,2],["SV0190",7,5.46,77.0,22.7,29.7,1,1],["SV0108",2,5.57,75.5,10.5,40.0,0,0],["SV0135",6,4.8,71.5,11.8,54.8,1,1],["SV0200",2,3.24,76.8,5.5,42.0,0,1],["SV0132",2,6.81,65.3,11.5,32.5,1,0],["SV0152",3,6.16,69.3,11.0,40.0,0,1],["SV0116",5,6.79,69.3,14.4,36.4,1,0],["SV0129",3,4.36,68.5,9.0,48.0,0,0],["SV0158",3,5.91,68.0,18.7,26.0,0,0],["SV0012",3,5.58,76.6,2.0,48.3,0,0],["SV0134",2,3.67,90.8,11.0,9.0,0,0],["SV0118",3,4.88,80.5,24.7,64.7,1,1],["SV0165",4,5.0,71.3,21.8,33.8,1,0],["SV0008",3,5.38,77.4,27.7,55.3,0,0],["SV0217",6,5.25,73.3,15.0,51.5,1,1],["SV0176",3,6.4,76.0,27.0,42.0,0,0],["SV0114",4,5.65,71.0,20.5,24.2,0,1],["SV0231",2,7.25,55.0,11.0,47.5,1,0],["SV0021",4,5.46,77.3,13.2,56.8,1,1],["SV0153",5,4.57,72.4,19.8,46.4,2,0],["SV0155",4,5.86,78.2,22.5,30.2,2,0],["SV0180",3,6.18,73.1,26.0,53.7,1,1],["SV0168",3,4.64,90.4,17.7,41.3,0,0],["SV0225",2,4.35,74.4,29.0,51.0,1,1],["SV0197",5,4.8,65.1,27.2,32.4,0,1],["SV0059",2,5.88,75.5,30.0,62.5,2,0],["SV0212",1,5.52,96.3,8.0,20.0,0,1],["SV0025",3,7.5,92.3,17.3,35.7,0,0],["SV0171",3,4.87,67.3,13.3,47.7,1,1],["SV0022",4,6.01,88.5,12.0,60.2,0,2],["SV0144",5,5.17,67.4,23.8,33.4,0,0],["SV0172",4,4.88,69.5,22.8,26.2,2,0],["SV0193",1,3.82,94.2,23.0,62.0,0,1],["SV0235",3,5.96,54.2,16.0,36.7,1,0],["SV0248",3,4.83,78.3,21.3,38.3,1,0],["SV0124",1,7.46,50.8,13.0,2.0,1,0],["SV0095",3,4.07,93.1,11.3,38.3,1,0],["SV0178",2,5.21,75.0,28.0,15.0,0,0],["SV0047",4,4.89,81.2,15.8,56.8,0,0],["SV0088",3,4.83,61.9,19.3,29.7,0,0],["SV0041",3,5.38,70.4,18.0,40.7,0,2],["SV0089",1,5.13,98.9,30.0,13.0,0,0],["SV0177",1,5.21,49.8,21.0,14.0,1,0],["SV0086",3,4.44,79.6,14.0,36.3,0,1],["SV0046",1,7.61,88.5,18.0,2.0,0,1],["SV0127",1,9.53,47.3,16.0,69.0,0,0],["SV0119",3,5.3,77.0,25.0,58.3,1,0],["SV0113",4,6.06,67.7,16.0,11.2,1,0],["SV0010",2,4.93,84.4,30.5,34.5,0,0],["SV0099",2,4.41,70.0,23.0,55.5,2,0],["SV0049",1,3.85,88.4,16.0,44.0,0,0],["SV0064",1,3.78,71.5,29.0,67.0,0,1],["SV0157",1,5.94,77.0,21.0,40.0,1,0],["SV0042",1,3.36,55.6,12.0,43.0,0,1],["SV0045",4,5.45,77.1,18.0,56.8,0,0],["SV0033",3,3.85,73.8,12.7,25.0,2,0],["SV0030",6,5.11,71.6,21.2,48.8,2,1],["SV0122",3,3.98,66.3,15.0,33.3,0,2],["SV0093",4,6.19,80.2,17.0,53.0,0,1],["SV0187",3,5.73,78.8,11.3,52.0,1,0],["SV0201",1,6.72,89.7,0.0,77.0,1,0],["SV0169",5,5.91,79.8,19.4,52.8,0,0],["SV0247",2,6.39,69.4,8.0,16.0,1,0],["SV0103",4,4.26,69.5,10.2,22.0,1,0],["SV0110",4,6.66,80.5,12.2,35.8,0,0],["SV0098",2,7.1,64.7,6.5,43.0,0,1],["SV0136",3,6.71,64.4,21.7,44.3,2,0],["SV0117",3,5.75,83.2,17.7,36.7,0,0],["SV0130",6,5.78,69.3,22.3,27.2,0,1],["SV0219",3,5.17,81.1,23.0,8.7,0,0],["SV0142",2,5.17,55.6,23.5,45.5,1,0],["SV0081",4,5.42,65.2,18.5,29.2,2,0],["SV0096",3,5.26,68.9,17.7,13.3,1,1],["SV0018",3,4.76,73.5,23.3,63.7,0,0],["SV0024",5,6.04,74.9,21.6,20.8,2,0],["SV0208",4,6.12,69.4,22.5,24.0,0,0],["SV0143",4,6.0,69.6,12.8,49.2,0,1],["SV0091",4,4.89,77.4,16.5,56.2,0,0],["SV0154",3,5.75,73.3,15.7,40.7,0,0],["SV0250",1,7.13,86.2,22.0,60.0,1,0],["SV0210",2,6.2,50.4,17.5,25.0,0,0],["SV0238",1,6.2,82.8,25.0,48.0,1,0],["SV0037",3,4.81,61.3,19.3,57.7,0,0],["SV0145",3,6.05,73.2,19.0,51.7,0,2],["SV0249",3,5.52,74.8,31.0,46.3,0,0],["SV0097",3,6.34,56.4,14.0,51.0,1,0],["SV0013",1,3.25,86.8,18.0,39.0,0,1],["SV0073",3,5.55,83.5,21.7,58.3,1,1],["SV0102",3,6.25,73.5,12.0,36.7,0,0],["SV0075",2,4.37,77.2,12.0,53.0,0,1],["SV0031",1,5.24,51.4,23.0,65.0,0,0],["SV0181",1,6.45,79.6,6.0,7.0,0,0],["SV0020",5,5.53,82.6,13.6,32.2,1,1],["SV0044",2,4.78,64.7,24.5,44.0,0,0],["SV0063",1,3.8,66.8,12.0,70.0,0,0],["SV0232",2,6.39,71.9,12.0,40.0,0,0],["SV0246",2,6.53,92.0,13.0,65.0,0,0],["SV0195",3,7.49,74.0,14.3,33.3,2,0],["SV0244",2,5.43,84.8,29.0,37.0,1,1],["SV0175",1,3.01,70.5,16.0,76.0,0,0],["SV0226",1,9.47,71.4,32.0,75.0,0,0],["SV0215",1,6.72,83.3,15.0,79.0,0,0],["SV0094",2,5.53,67.5,14.0,25.0,0,2],["SV0105",1,4.81,46.4,13.0,21.0,1,0],["SV0179",1,3.82,86.3,4.0,10.0,0,0],["SV0234",1,6.9,81.0,25.0,68.0,0,0],["SV0029",2,4.12,60.4,14.0,52.5,1,0],["SV0222",5,6.46,64.9,22.0,42.6,2,0],["SV0092",1,5.52,67.9,6.0,71.0,0,0],["SV0202",2,5.18,78.8,12.5,34.5,1,0],["SV0151",3,5.32,69.9,13.3,40.3,0,0],["SV0115",2,8.3,87.6,13.5,27.5,0,0],["SV0028",4,4.06,70.1,14.0,55.8,1,1],["SV0057",3,7.22,70.2,21.0,57.7,1,0],["SV0243",5,5.27,66.8,19.2,43.4,0,0],["SV0078",3,5.02,63.0,14.0,41.0,0,0],["SV0016",3,4.03,82.9,18.3,38.0,0,0],["SV0123",1,2.49,59.7,29.0,74.0,1,0],["SV0183",3,4.59,64.2,15.3,31.7,2,0],["SV0156",3,4.26,67.6,19.0,47.0,0,1],["SV0160",4,6.07,63.8,20.5,39.5,0,0],["SV0150",2,3.54,54.1,11.5,39.5,0,0],["SV0084",4,5.16,80.4,31.0,35.2,0,0],["SV0076",2,6.32,57.5,11.5,51.5,1,0],["SV0111",5,4.79,79.2,14.4,61.4,2,0],["SV0026",2,7.77,53.3,28.0,29.5,0,0],["SV0185",5,6.15,80.8,17.4,30.2,1,0],["SV0056",3,6.8,79.8,24.0,61.0,0,0],["SV0106",3,6.57,79.3,17.0,31.3,1,0],["SV0087",5,5.78,76.3,17.0,43.4,1,1],["SV0245",3,5.9,58.7,13.0,38.3,1,0],["SV0040",6,6.93,68.5,15.5,22.7,3,0],["SV0213",6,5.8,68.2,17.3,45.5,3,1],["SV0085",3,7.26,81.1,16.7,55.0,0,1],["SV0223",3,5.67,75.3,17.3,39.0,0,0],["SV0055",3,5.41,85.5,18.3,25.3,0,0],["SV0090",5,5.03,75.9,19.6,33.6,2,0],["SV0072",1,8.09,83.8,2.0,55.0,0,0],["SV0070",3,4.44,50.0,9.7,38.3,1,0],["SV0236",3,5.39,58.3,10.3,33.3,0,0],["SV0002",3,5.88,72.6,27.7,38.0,1,0],["SV0192",2,5.91,82.6,16.0,61.5,0,0],["SV0194",3,5.48,68.3,10.3,43.3,0,0],["SV0159",3,7.31,61.7,8.7,45.7,1,0],["SV0125",3,4.53,61.5,20.3,55.3,0,0],["SV0079",1,5.15,69.6,17.0,45.0,0,0],["SV0015",3,5.93,70.7,20.7,40.0,1,0],["SV0053",1,4.65,88.6,25.0,65.0,1,0],["SV0036",2,4.34,55.3,2.0,31.0,0,1],["SV0128",1,2.53,72.7,22.0,37.0,0,1],["SV0214",2,4.43,90.4,21.0,7.0,2,0],["SV0011",3,7.8,72.8,11.3,35.3,0,0],["SV0112",3,4.8,74.6,19.3,27.0,2,0],["SV0164",1,3.4,84.2,23.0,64.0,1,0],["SV0023",1,4.86,56.4,16.0,12.0,0,0],["SV0166",5,5.65,74.3,17.4,48.8,2,0],["SV0149",2,3.87,64.6,15.5,51.0,0,1],["SV0039",3,5.76,66.9,20.3,39.7,0,0],["SV0121",1,5.11,61.5,11.0,1.0,0,0],["SV0230",1,7.44,91.8,3.0,55.0,0,0],["SV0100",1,5.44,71.8,32.0,51.0,0,0],["SV0065",1,7.51,66.3,22.0,34.0,0,0],["SV0186",1,6.47,60.8,4.0,27.0,1,0],["SV0139",1,5.01,86.3,32.0,18.0,1,0],["SV0043",1,7.75,61.4,32.0,52.0,0,1],["SV0170",5,5.95,64.3,16.6,45.6,0,1],["SV0034",5,4.21,61.9,11.4,30.8,0,0],["SV0004",1,6.81,56.5,14.0,68.0,0,0],["SV0203",4,5.73,74.4,20.8,36.8,1,0],["SV0005",3,5.84,85.1,25.0,45.0,1,1],["SV0191",3,5.4,63.2,28.3,48.7,0,1],["SV0017",3,5.4,59.5,12.7,45.3,0,0],["SV0233",4,6.65,80.8,22.2,24.8,1,1],["SV0126",1,6.82,95.9,22.0,41.0,1,0],["SV0019",3,5.24,83.3,19.0,36.7,1,0],["SV0038",3,5.53,65.6,25.0,31.0,2,0],["SV0071",2,4.09,71.8,18.5,35.5,2,0],["SV0163",4,5.72,62.2,17.8,21.2,0,0],["SV0141",1,5.72,69.5,32.0,26.0,0,0],["SV0204",2,7.12,81.5,12.5,36.5,0,1],["SV0167",2,3.75,91.8,21.0,9.5,0,0],["SV0228",1,6.41,61.9,4.0,79.0,0,0],["SV0107",3,6.1,61.0,20.3,40.7,3,0],["SV0066",3,6.71,80.9,8.0,46.7,0,1],["SV0237",2,5.71,68.4,18.5,25.5,0,0],["SV0032",1,8.96,69.8,22.0,79.0,0,0],["SV0224",2,6.35,59.0,18.5,20.0,1,0],["SV0241",2,3.46,77.9,10.0,50.0,0,0],["SV0109",3,5.72,81.6,23.7,28.0,0,0],["SV0074",2,6.2,82.4,11.5,9.0,0,0],["SV0080",8,5.68,68.3,13.0,37.0,0,1],["SV0027",3,5.21,78.5,12.7,27.7,1,0],["SV0148",2,6.29,60.5,5.5,68.0,0,0],["SV0058",3,5.4,67.3,10.3,51.0,0,0],["SV0196",3,5.25,72.9,21.7,26.7,0,1],["SV0147",3,6.5,76.6,24.3,40.7,2,0],["SV0207",2,4.49,66.2,16.0,73.5,1,0],["SV0173",2,5.71,53.8,26.0,70.0,1,0],["SV0069",1,4.45,81.9,22.0,49.0,0,0],["SV0199",3,6.17,56.8,13.3,5.0,0,1],["SV0242",1,6.68,84.0,17.0,2.0,0,0],["SV0146",1,6.64,99.7,27.0,66.0,1,0],["SV0227",2,3.69,82.8,4.5,46.0,0,2],["SV0174",5,6.64,78.7,20.2,29.2,0,1],["SV0137",1,5.61,87.2,16.0,59.0,1,0],["SV0221",2,3.88,90.1,19.0,38.0,0,0],["SV0104",2,6.23,69.8,18.5,50.0,0,0],["SV0182",3,4.7,75.2,9.7,37.7,0,0],["SV0006",1,6.01,73.5,26.0,37.0,0,0],["SV0206",1,4.47,49.0,25.0,45.0,0,0],["SV0131",3,6.2,76.1,21.3,41.7,0,0],["SV0050",2,7.46,63.7,24.0,25.0,0,0],["SV0209",2,3.94,79.0,17.0,39.0,0,1],["SV0051",1,4.34,75.4,23.0,45.0,1,0],["SV0198",3,5.01,68.6,10.0,30.0,1,0],["SV0161",2,6.25,62.9,4.0,64.0,0,0],["SV0162",2,3.78,66.8,25.5,45.0,0,0],["SV0101",1,4.55,91.5,27.0,14.0,0,0]].map(function(r){return{id:r[0],n:r[1],gpa:r[2],att:r[3],h:r[4],lg:r[5],f:r[6],rl:r[7]}});
+var NAME={CAO:"Cao",TB:"Trung bình",THAP:"Thấp"},CLS={CAO:"cao",TB:"tb",THAP:"thap"};
+function $(i){return document.getElementById(i)}
+function th(){return{a:+$("t1").value,b:+$("t2").value,c:+$("t3").value}}
+function lvl(s,t){var w=[];
+ if(s.gpa<t.a)w.push("Điểm tổng kết trung bình "+s.gpa.toFixed(2)+" thấp hơn "+t.a);
+ if(s.f>=3)w.push("Có "+s.f+" lần không đạt");
+ if(s.att<60&&s.f>=1)w.push("Chuyên cần "+s.att.toFixed(1)+"% dưới 60% và có "+s.f+" lần không đạt");
+ if(w.length)return{l:"CAO",w:w};
+ if(s.gpa<t.b)w.push("Điểm tổng kết trung bình "+s.gpa.toFixed(2)+" thấp hơn "+t.b);
+ if(s.att<t.c)w.push("Chuyên cần "+s.att.toFixed(1)+"% dưới "+t.c+"%");
+ if(s.f>=2)w.push("Có "+s.f+" lần không đạt");
+ if(w.length)return{l:"TB",w:w};
+ return{l:"THAP",w:["Không vượt ngưỡng nào"]}}
+var open=null,mode="gpa",sel=null;
+function render(){var t=th(),q=$("q").value.trim().toUpperCase(),lv=$("lv").value,so=$("so").value,c={CAO:0,TB:0,THAP:0};
+ var all=D.map(function(s){var r=lvl(s,t);c[r.l]++;return{s:s,l:r.l,w:r.w}});
+ var tot=D.length;$("split").innerHTML=["CAO","TB","THAP"].map(function(k){return '<div class="'+CLS[k]+'" style="flex-grow:'+Math.max(c[k],0.001)+'">'+(c[k]/tot*100>9?c[k]:"")+'</div>'}).join("");
+ $("legend").innerHTML=["CAO","TB","THAP"].map(function(k){return '<span><b style="color:var(--'+CLS[k]+')">'+NAME[k]+'</b> '+c[k]+' sinh viên ('+(c[k]/tot*100).toFixed(1)+'%)</span>'}).join("");
+ var BD={gpa:{k:"gpa",n:["Dưới 4 điểm","Từ 4 đến 5","Từ 5 đến 6","Từ 6 đến 7","Từ 7 trở lên"],c:[4,5,6,7]},att:{k:"att",n:["Dưới 60%","60% đến 70%","70% đến 80%","Từ 80% trở lên"],c:[60,70,80]}}[mode];
+ function band(s){var x=s[BD.k],i=0;while(i<BD.c.length&&x>=BD.c[i])i++;return i}
+ var rw=BD.n.map(function(){return{CAO:0,TB:0,THAP:0,t:0}});
+ all.forEach(function(x){var r=rw[band(x.s)];r[x.l]++;r.t++});
+ var mx=Math.max.apply(null,rw.map(function(r){return r.t}))||1;
+ $("bars").innerHTML=rw.map(function(r,i){return '<div class="br'+(sel===i?' on':'')+'" data-b="'+i+'" tabindex="0" role="button"><span class="bl">'+BD.n[i]+'</span><span class="bt">'+["CAO","TB","THAP"].map(function(k){return r[k]?'<i class="'+CLS[k]+'" style="width:'+r[k]/mx*100+'%" title="'+NAME[k]+': '+r[k]+' sinh viên"></i>':''}).join("")+'</span><b class="bn">'+r.t+'</b></div>'}).join("");
+ $("hint").textContent=sel===null?"Màu thanh theo mức cảnh báo: đỏ là Cao, vàng là Trung bình, xanh là Thấp.":"Đang lọc nhóm “"+BD.n[sel]+"”. Bấm lại vào thanh để bỏ lọc.";
+ var v=all.filter(function(x){return(!lv||x.l===lv)&&(!q||x.s.id.indexOf(q)>=0)&&(sel===null||band(x.s)===sel)});
+ v.sort(function(a,b){return so==="gpa"?a.s.gpa-b.s.gpa:so==="att"?a.s.att-b.s.att:so==="fail"?b.s.f-a.s.f||a.s.gpa-b.s.gpa:a.s.id<b.s.id?-1:1});
+ var h='<div class="row h"><span>Mã SV</span><span>Mức</span><span>Điểm tổng kết (thang 10)</span><span class="c4">Chuyên cần (%)</span><span>Không đạt</span></div>';
+ if(!v.length)h+='<div class="empty">Không có sinh viên nào khớp. Xoá ô tìm kiếm hoặc chọn “Tất cả” ở mức cảnh báo.</div>';
+ v.slice(0,100).forEach(function(x){var s=x.s;h+='<div class="row" tabindex="0" role="button" data-id="'+s.id+'"><b>'+s.id+'</b><span><span class="badge '+CLS[x.l]+'" style="background:var(--'+CLS[x.l]+')">'+NAME[x.l]+'</span></span>'+
+  '<span><span class="meter"><i style="width:'+s.gpa*10+'%"></i></span><span class="val">'+s.gpa.toFixed(2)+'</span></span><span class="c4"><span class="meter"><i style="width:'+s.att+'%"></i></span><span class="val">'+s.att.toFixed(1)+'</span></span><span class="val">'+s.f+'</span></div>';
+  if(open===s.id)h+='<div class="why"><b>'+s.n+' bản ghi học phần.</b> Lý do:<ul>'+x.w.map(function(w){return"<li>"+w+"</li>"}).join("")+'</ul>Giờ tự học trung bình '+s.h+' giờ/tuần, '+s.lg+' lần đăng nhập LMS mỗi bản ghi, '+s.rl+' lần học lại.</div>'});
+ if(v.length>100)h+='<div class="empty">Đang hiển thị 100 trong '+v.length+' sinh viên. Dùng ô tìm kiếm hoặc bộ lọc để thu hẹp.</div>';
+ $("list").innerHTML=h}
+$("bars").addEventListener("click",function(e){var r=e.target.closest("[data-b]");if(r){var i=+r.dataset.b;sel=sel===i?null:i;render()}});
+$("bars").addEventListener("keydown",function(e){if(e.key==="Enter"){var r=e.target.closest("[data-b]");if(r){var i=+r.dataset.b;sel=sel===i?null:i;render()}}});
+document.querySelectorAll(".tabs button").forEach(function(b){b.addEventListener("click",function(){mode=b.dataset.m;sel=null;document.querySelectorAll(".tabs button").forEach(function(x){x.classList.toggle("on",x===b)});render()})});
+$("list").addEventListener("click",function(e){var r=e.target.closest("[data-id]");if(r){open=open===r.dataset.id?null:r.dataset.id;render()}});
+$("list").addEventListener("keydown",function(e){if(e.key==="Enter"){var r=e.target.closest("[data-id]");if(r){open=open===r.dataset.id?null:r.dataset.id;render()}}});
+["q","lv","so","t1","t2","t3"].forEach(function(i){$(i).addEventListener("input",render)});
+render();
+</script></body></html>

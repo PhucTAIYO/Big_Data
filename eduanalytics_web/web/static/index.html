@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>EduAnalytics – Cảnh báo sinh viên</title>
+<meta name="claude:search" content="Bảng điều khiển cảnh báo sinh viên của EduAnalytics cho cố vấn học tập. Xem 223 sinh viên theo ba mức nguy cơ (Cao, Trung bình, Thấp) qua biểu đồ cột theo khoảng điểm và chuyên cần, tìm theo mã sinh viên, chỉnh ngưỡng. Giao diện sáng/tối.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#eef1f5;--card:#fff;--ink:#14213d;--mute:#5b6678;--line:#d8dee8;--cao:#c0392b;--tb:#d99a06;--thap:#2f7d5b;--bar:#14213d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151f;--card:#18202d;--ink:#e8edf5;--mute:#9aa6b8;--line:#2b3547;--cao:#ff6b5b;--tb:#f0b429;--thap:#4cc38a;--bar:#8fb4ff}}
+:root[data-theme="dark"]{--bg:#10151f;--card:#18202d;--ink:#e8edf5;--mute:#9aa6b8;--line:#2b3547;--cao:#ff6b5b;--tb:#f0b429;--thap:#4cc38a;--bar:#8fb4ff}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Be Vietnam Pro",system-ui,Arial,sans-serif}
+main{max-width:980px;margin:0 auto;padding:28px 18px 48px}
+h1{font-size:26px;line-height:1.25;margin:0 0 4px}.sub{color:var(--mute);margin:0 0 22px;max-width:62ch}
+.split{display:flex;height:40px;border-radius:8px;overflow:hidden;margin-bottom:8px}
+.split div{display:flex;align-items:center;padding:0 12px;color:#fff;font-weight:700;white-space:nowrap;transition:flex-grow .35s}
+.cao{background:var(--cao)}.tb{background:var(--tb);color:#1b1500!important}.thap{background:var(--thap)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--mute);margin-bottom:22px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:16px}
+.ctl{display:flex;flex-wrap:wrap;gap:14px;align-items:end}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 9px;min-width:0}
+input[type=number]{width:84px}input[type=search]{width:170px}
+:focus-visible{outline:2px solid var(--bar);outline-offset:2px}
+.row{display:grid;grid-template-columns:84px 96px 1fr 1fr 70px;gap:12px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.row.h{cursor:default;color:var(--mute);font-size:13px;border-bottom:2px solid var(--line)}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;font-weight:600;font-size:13px;color:#fff}
+.badge.tb{color:#1b1500}
+.meter{position:relative;height:8px;background:var(--line);border-radius:4px}.meter i{position:absolute;left:0;top:0;bottom:0;background:var(--bar);border-radius:4px}
+.val{font-variant-numeric:tabular-nums;font-size:13px;color:var(--mute)}
+.why{grid-column:1/-1;background:var(--bg);border-radius:8px;padding:10px 14px;font-size:14px}
+.why ul{margin:4px 0 0;padding-left:18px}
+.tabs{display:flex;gap:8px;margin:2px 0 12px}.tabs button{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:6px 14px;cursor:pointer}.tabs button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.br{display:grid;grid-template-columns:118px 1fr 38px;gap:10px;align-items:center;padding:6px 4px;border-radius:8px;cursor:pointer}.br:hover,.br.on{background:var(--bg)}.br.on{outline:2px solid var(--bar)}
+.bl{font-size:14px}.bt{display:flex;height:24px;border-radius:5px;overflow:hidden}.bt i{display:block;height:100%}.bn{text-align:right;font-variant-numeric:tabular-nums}
+.hint{color:var(--mute);font-size:13px;margin-top:8px;min-height:1.4em}
+.plot{display:none}
+.plotold{width:100%;height:auto;display:block}.plot text{fill:var(--mute);font-size:11px;font-family:inherit}.plot .ax{stroke:var(--line)}.plot .tl{stroke:var(--mute);stroke-dasharray:4 4;opacity:.7}.plot circle{stroke:var(--card);stroke-width:1.2;cursor:pointer}.plot circle:hover{stroke:var(--ink);stroke-width:2}.ph{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:0 0 6px}.ph b{font-size:16px}.ph span{color:var(--mute);font-size:13px}h1{letter-spacing:-.01em}.ct{width:100%;border-collapse:collapse;font-size:14px}.ct th,.ct td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}.ct th{color:var(--mute);font-weight:600}.ct td.n,.ct th.n{text-align:right;font-variant-numeric:tabular-nums}.err{padding:18px;color:var(--cao)}
+.empty{padding:26px;text-align:center;color:var(--mute)}
+.note{color:var(--mute);font-size:13px;max-width:78ch}
+@media(max-width:640px){.row{grid-template-columns:70px 86px 1fr 56px}.row .c4{display:none}input[type=search]{width:130px}}
+@media(prefers-reduced-motion:reduce){.split div{transition:none}}
+</style></head><body><main>
+<h1>Sinh viên cần cố vấn học tập liên hệ</h1>
+<p class="sub">Danh sách cảnh báo đọc trực tiếp từ MongoDB (kết quả học tập của 223 sinh viên, 6 học phần, 3 học kỳ). Chọn một dòng để xem lý do cảnh báo.</p>
+<div class="split" id="split" role="img" aria-label="Tỷ lệ sinh viên theo mức cảnh báo"></div>
+<div class="legend" id="legend"></div>
+<div class="panel"><div class="ph"><b>Sinh viên phân bố thế nào?</b><span>Thanh dài hơn nghĩa là nhiều sinh viên hơn. Bấm vào một thanh để lọc danh sách bên dưới.</span></div>
+<div class="tabs" role="tablist"><button data-m="gpa" class="on">Theo điểm tổng kết</button><button data-m="att">Theo chuyên cần</button></div>
+<div id="bars"></div><div class="hint" id="hint"></div></div>
+<div class="panel"><div class="ctl">
+<label>Tìm mã sinh viên<input type="search" id="q" placeholder="ví dụ SV0123"></label>
+<label>Mức cảnh báo<select id="lv"><option value="">Tất cả</option><option value="CAO">Cao</option><option value="TB">Trung bình</option><option value="THAP">Thấp</option></select></label>
+<label>Sắp xếp<select id="so"><option value="gpa">Điểm thấp trước</option><option value="att">Chuyên cần thấp trước</option><option value="fail">Nhiều lần không đạt trước</option><option value="id">Mã sinh viên</option></select></label>
+<label>Mức Cao: điểm dưới<input type="number" id="t1" value="4.5" step="0.1" min="0" max="10"></label>
+<label>Mức Trung bình: điểm dưới<input type="number" id="t2" value="5.5" step="0.1" min="0" max="10"></label>
+<label>Chuyên cần dưới (%)<input type="number" id="t3" value="70" step="1" min="0" max="100"></label>
+</div></div>
+<div class="panel" id="list"></div>
+<div class="panel"><div class="ph"><b>Kết quả theo học phần</b><span>Tính trực tiếp trong MongoDB bằng Aggregation Framework</span></div><div id="courses"></div></div>
+<p class="note">Mức Cao còn áp dụng khi có từ 3 lần không đạt, hoặc chuyên cần dưới 60% kèm ít nhất 1 lần không đạt. Mức Trung bình còn áp dụng khi có từ 2 lần không đạt. Cảnh báo dựa trên quy tắc ngưỡng vì mô hình Spark MLlib chưa dự báo tốt hơn đoán ngẫu nhiên trên dữ liệu này (AUC khoảng 0.5). Điểm tổng kết giả định 10% bài tập, 30% giữa kỳ, 60% cuối kỳ.</p>
+</main>
+<script>
+var D=[];
+var NAME={CAO:"Cao",TB:"Trung bình",THAP:"Thấp"},CLS={CAO:"cao",TB:"tb",THAP:"thap"};
+function $(i){return document.getElementById(i)}
+function th(){return{a:+$("t1").value,b:+$("t2").value,c:+$("t3").value}}
+function lvl(s,t){var w=[];
+ if(s.gpa<t.a)w.push("Điểm tổng kết trung bình "+s.gpa.toFixed(2)+" thấp hơn "+t.a);
+ if(s.f>=3)w.push("Có "+s.f+" lần không đạt");
+ if(s.att<60&&s.f>=1)w.push("Chuyên cần "+s.att.toFixed(1)+"% dưới 60% và có "+s.f+" lần không đạt");
+ if(w.length)return{l:"CAO",w:w};
+ if(s.gpa<t.b)w.push("Điểm tổng kết trung bình "+s.gpa.toFixed(2)+" thấp hơn "+t.b);
+ if(s.att<t.c)w.push("Chuyên cần "+s.att.toFixed(1)+"% dưới "+t.c+"%");
+ if(s.f>=2)w.push("Có "+s.f+" lần không đạt");
+ if(w.length)return{l:"TB",w:w};
+ return{l:"THAP",w:["Không vượt ngưỡng nào"]}}
+var open=null,mode="gpa",sel=null;
+function render(){var t=th(),q=$("q").value.trim().toUpperCase(),lv=$("lv").value,so=$("so").value,c={CAO:0,TB:0,THAP:0};
+ var all=D.map(function(s){var r=lvl(s,t);c[r.l]++;return{s:s,l:r.l,w:r.w}});
+ var tot=D.length;$("split").innerHTML=["CAO","TB","THAP"].map(function(k){return '<div class="'+CLS[k]+'" style="flex-grow:'+Math.max(c[k],0.001)+'">'+(c[k]/tot*100>9?c[k]:"")+'</div>'}).join("");
+ $("legend").innerHTML=["CAO","TB","THAP"].map(function(k){return '<span><b style="color:var(--'+CLS[k]+')">'+NAME[k]+'</b> '+c[k]+' sinh viên ('+(c[k]/tot*100).toFixed(1)+'%)</span>'}).join("");
+ var BD={gpa:{k:"gpa",n:["Dưới 4 điểm","Từ 4 đến 5","Từ 5 đến 6","Từ 6 đến 7","Từ 7 trở lên"],c:[4,5,6,7]},att:{k:"att",n:["Dưới 60%","60% đến 70%","70% đến 80%","Từ 80% trở lên"],c:[60,70,80]}}[mode];
+ function band(s){var x=s[BD.k],i=0;while(i<BD.c.length&&x>=BD.c[i])i++;return i}
+ var rw=BD.n.map(function(){return{CAO:0,TB:0,THAP:0,t:0}});
+ all.forEach(function(x){var r=rw[band(x.s)];r[x.l]++;r.t++});
+ var mx=Math.max.apply(null,rw.map(function(r){return r.t}))||1;
+ $("bars").innerHTML=rw.map(function(r,i){return '<div class="br'+(sel===i?' on':'')+'" data-b="'+i+'" tabindex="0" role="button"><span class="bl">'+BD.n[i]+'</span><span class="bt">'+["CAO","TB","THAP"].map(function(k){return r[k]?'<i class="'+CLS[k]+'" style="width:'+r[k]/mx*100+'%" title="'+NAME[k]+': '+r[k]+' sinh viên"></i>':''}).join("")+'</span><b class="bn">'+r.t+'</b></div>'}).join("");
+ $("hint").textContent=sel===null?"Màu thanh theo mức cảnh báo: đỏ là Cao, vàng là Trung bình, xanh là Thấp.":"Đang lọc nhóm “"+BD.n[sel]+"”. Bấm lại vào thanh để bỏ lọc.";
+ var v=all.filter(function(x){return(!lv||x.l===lv)&&(!q||x.s.id.indexOf(q)>=0)&&(sel===null||band(x.s)===sel)});
+ v.sort(function(a,b){return so==="gpa"?a.s.gpa-b.s.gpa:so==="att"?a.s.att-b.s.att:so==="fail"?b.s.f-a.s.f||a.s.gpa-b.s.gpa:a.s.id<b.s.id?-1:1});
+ var h='<div class="row h"><span>Mã SV</span><span>Mức</span><span>Điểm tổng kết (thang 10)</span><span class="c4">Chuyên cần (%)</span><span>Không đạt</span></div>';
+ if(!v.length)h+='<div class="empty">Không có sinh viên nào khớp. Xoá ô tìm kiếm hoặc chọn “Tất cả” ở mức cảnh báo.</div>';
+ v.slice(0,100).forEach(function(x){var s=x.s;h+='<div class="row" tabindex="0" role="button" data-id="'+s.id+'"><b>'+s.id+'</b><span><span class="badge '+CLS[x.l]+'" style="background:var(--'+CLS[x.l]+')">'+NAME[x.l]+'</span></span>'+
+  '<span><span class="meter"><i style="width:'+s.gpa*10+'%"></i></span><span class="val">'+s.gpa.toFixed(2)+'</span></span><span class="c4"><span class="meter"><i style="width:'+s.att+'%"></i></span><span class="val">'+s.att.toFixed(1)+'</span></span><span class="val">'+s.f+'</span></div>';
+  if(open===s.id)h+='<div class="why"><b>'+s.n+' bản ghi học phần.</b> Lý do:<ul>'+x.w.map(function(w){return"<li>"+w+"</li>"}).join("")+'</ul>Giờ tự học trung bình '+s.h+' giờ/tuần, '+s.lg+' lần đăng nhập LMS mỗi bản ghi, '+s.rl+' lần học lại.</div>'});
+ if(v.length>100)h+='<div class="empty">Đang hiển thị 100 trong '+v.length+' sinh viên. Dùng ô tìm kiếm hoặc bộ lọc để thu hẹp.</div>';
+ $("list").innerHTML=h}
+$("bars").addEventListener("click",function(e){var r=e.target.closest("[data-b]");if(r){var i=+r.dataset.b;sel=sel===i?null:i;render()}});
+$("bars").addEventListener("keydown",function(e){if(e.key==="Enter"){var r=e.target.closest("[data-b]");if(r){var i=+r.dataset.b;sel=sel===i?null:i;render()}}});
+document.querySelectorAll(".tabs button").forEach(function(b){b.addEventListener("click",function(){mode=b.dataset.m;sel=null;document.querySelectorAll(".tabs button").forEach(function(x){x.classList.toggle("on",x===b)});render()})});
+$("list").addEventListener("click",function(e){var r=e.target.closest("[data-id]");if(r){open=open===r.dataset.id?null:r.dataset.id;render()}});
+$("list").addEventListener("keydown",function(e){if(e.key==="Enter"){var r=e.target.closest("[data-id]");if(r){open=open===r.dataset.id?null:r.dataset.id;render()}}});
+["q","lv","so","t1","t2","t3"].forEach(function(i){$(i).addEventListener("input",render)});
+function fail(m){$("list").innerHTML='<div class="err">'+m+'</div>'}
+function get(u){return fetch(u).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||"Lỗi máy chủ");return j})})}
+get("/api/students").then(function(rows){D=rows.map(function(r){return{id:r.student_id,n:r.n_rec,gpa:r.gpa,att:r.att,h:r.hours,lg:r.logins,f:r.n_fail,rl:r.n_relearn}});render()}).catch(function(e){fail(e.message)});
+get("/api/courses").then(function(c){$("courses").innerHTML='<table class="ct"><tr><th>Học phần</th><th class="n">Số bản ghi</th><th class="n">Điểm TB</th><th class="n">Không đạt (%)</th><th class="n">Học lại (%)</th></tr>'+c.map(function(x){return"<tr><td><b>"+x.course+'</b></td><td class="n">'+x.n+'</td><td class="n">'+x.gpa.toFixed(2)+'</td><td class="n">'+x.fail_pct.toFixed(1)+'</td><td class="n">'+x.relearn_pct.toFixed(1)+"</td></tr>"}).join("")+"</table>"}).catch(function(){});
+</script></body></html>

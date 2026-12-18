@@ -1,0 +1,13 @@
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
+.classpath
+.project
+.settings/
+target/
+bin/
+obj/
+__pycache__/
+*.pyc
